@@ -159,9 +159,6 @@ img.fade-pending { opacity: 0; }
 .vimeo-embed iframe { display: block; width: 100%; aspect-ratio: var(--ar, 16/9); height: auto; border: 0; background: #111; }
 .mtext { margin: calc(var(--gap) * 2) 0; }
 .mtext + .mgap { display: none; }
-.igwrap { display: flex; justify-content: center; }
-.igwrap .instagram-media { background: #fff; border: 1px solid #dbdbdb; border-radius: 3px; margin: 0 !important; width: 100%; max-width: 540px; min-width: 280px !important; padding: 0; }
-.igwrap blockquote.instagram-media > a { display: block; padding: 2rem; text-align: center; }
 </style>
 </head>
 <body>
@@ -408,7 +405,7 @@ Art Direction - Aaron Lugo<br />
 Design - Jalyn Clark<br />
 Producer - Josh Sharp<br />
 DP - John Buckman
-</div><div class="col" style="--span:1"></div><div class="col" style="--span:7"><figure class="m" data-ar="1.7778"><video controls playsinline preload="none" data-poster="media/nl-utility-robe-poster.webp" src="media/nl-utility-robe.mp4" width="1920" height="1080"></video></figure><span class="mgap"></span><div class="igwrap"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DgG4FdijfrK/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"><a href="https://www.instagram.com/p/DgG4FdijfrK/" target="_blank" rel="noopener">View this post on Instagram</a></blockquote></div></div></div></div></section>
+</div><div class="col" style="--span:1"></div><div class="col" style="--span:7"><figure class="m" data-ar="1.7778"><video controls playsinline preload="none" data-poster="media/nl-utility-robe-poster.webp" src="media/nl-utility-robe.mp4" width="1920" height="1080"></video></figure></div></div></div></section>
 <section class="ov" id="p-busch-light-flavor-showdown" data-title="Busch Light Flavor Showdown" hidden><div class="panel"><div class="cols"><div class="col" style="--span:6"><b>Busch Light </b>Flavor Showdown</div><div class="col" style="--span:2"></div><div class="col" style="--span:4"><div style="text-align: right"><a href="#" class="close">Close <span class="x">×</span></a></div></div></div><div class="cols stack"><div class="col" style="--span:4">Coming soon.</div><div class="col" style="--span:1"></div><div class="col" style="--span:7"></div></div></div></section>
 <section class="ov" id="p-uk-healthcare" data-title="UK HealthCare" hidden><div class="panel"><div class="cols"><div class="col" style="--span:6"><b>UK HealthCare </b></div><div class="col" style="--span:2"></div><div class="col" style="--span:4"><div style="text-align: right"><a href="#" class="close">Close <span class="x">×</span></a></div></div></div><div class="cols stack"><div class="col" style="--span:4">
 Over the years I’ve led many campaigns for UK HealthCare, the leading academic medical center in Kentucky and among the top ranked hospitals in the country.<br />
@@ -624,19 +621,6 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && location.hash) closeOv(); });
 route();
-</script>
-<script>
-// Instagram embeds: load Instagram's script only when a panel with a post opens
-(() => {
-  let loaded = false;
-  const check = () => {
-    if (!document.querySelector('section.ov:not([hidden]) .instagram-media')) return;
-    if (loaded) { window.instgrm && instgrm.Embeds.process(); return; }
-    loaded = true; const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(sc);
-  };
-  new MutationObserver(check).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-  check();
-})();
 </script>
 </body>
 </html>
