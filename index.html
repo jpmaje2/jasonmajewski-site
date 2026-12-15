@@ -177,6 +177,18 @@ img.fade-pending { opacity: 0; }
 @media (hover: none) { .cr-b { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cr-t { scroll-behavior: auto; } }
 .soc-loop video { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; background: #eee; }
+/* Work-page layout: pinned write-up, next project, media-first on phones */
+@media (min-width: 768px) {
+  .ov .cols.stack { align-items: start; }
+  .ov .cols.stack > .col:first-child { position: sticky; top: 1rem; }
+}
+.nx { grid-column: 1 / -1; margin-top: 5rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,.12); display: flex; justify-content: flex-end; }
+.nx a { display: block; text-align: right; }
+.nx .nx-k { display: block; font-size: .85em; opacity: .55; margin-bottom: .25rem; }
+.nx .nx-t { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.01em; }
+.nx .nx-a { display: inline-block; transition: transform .2s ease; }
+@media (hover: hover) { .nx a:hover .nx-a { transform: translateX(4px); } }
+@media (max-width: 767px) { .nx { margin-top: 2rem; } .nx .nx-t { font-size: 1.3rem; } .ov .m-hero { margin-bottom: 2.5rem; } }
 </style>
 </head>
 <body>
@@ -659,6 +671,56 @@ document.querySelectorAll('.cr').forEach(cr => {
   t.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
   sync();
 });
+</script>
+<script>
+// Work-page layout helpers
+(() => {
+  const tiles = [...document.querySelectorAll('.grid > a[href^="#"]')];
+  const order = tiles.map(a => a.getAttribute('href').slice(1));
+  // 2. Next project link at the end of each page (follows homepage order, wraps around)
+  order.forEach((slug, i) => {
+    const sec = document.getElementById('p-' + slug); if (!sec) return;
+    const nextSlug = order[(i + 1) % order.length];
+    const cap = tiles[(i + 1) % order.length].querySelector('figcaption');
+    const panel = sec.querySelector('.panel');
+    const nav = document.createElement('nav'); nav.className = 'nx'; nav.setAttribute('aria-label', 'Next project');
+    const a = document.createElement('a'); a.href = '#' + nextSlug;
+    const k = document.createElement('span'); k.className = 'nx-k'; k.textContent = 'Next project';
+    const t = document.createElement('span'); t.className = 'nx-t';
+    if (cap) t.innerHTML = cap.innerHTML; // homepage caption markup (our own)
+    const ar = document.createElement('span'); ar.className = 'nx-a'; ar.textContent = ' →';
+    t.appendChild(ar); a.append(k, t); nav.appendChild(a); panel.appendChild(nav);
+  });
+  // 1. Pinned write-up: if the text is taller than the window, let it scroll until its end is visible, then pin
+  const fit = () => {
+    if (!matchMedia('(min-width: 768px)').matches) return;
+    document.querySelectorAll('section.ov:not([hidden]) .cols.stack > .col:first-child').forEach(c => {
+      const h = c.offsetHeight, vh = innerHeight;
+      c.style.top = h + 32 > vh ? (vh - h - 32) + 'px' : '';
+    });
+  };
+  // 3. Phones: lead with the first piece of work, then the write-up
+  const mq = matchMedia('(max-width: 767px)');
+  const heroes = [];
+  document.querySelectorAll('section.ov .cols.stack').forEach(st => {
+    const text = st.querySelector(':scope > .col:first-child');
+    const media = [...st.querySelectorAll(':scope > .col')].pop();
+    if (!text || !media || media === text) return;
+    const first = [...media.children].find(el => !el.classList.contains('mgap'));
+    if (!first || !first.matches('figure, .justify, .soc, .vimeo-embed, .ff')) return;
+    heroes.push({ st, text, media, first, mark: document.createComment('hero') });
+  });
+  const place = () => heroes.forEach(h => {
+    if (mq.matches && h.first.parentNode === h.media) {
+      h.media.insertBefore(h.mark, h.first); h.first.classList.add('m-hero'); h.st.insertBefore(h.first, h.text);
+    } else if (!mq.matches && h.first.parentNode === h.st) {
+      h.media.insertBefore(h.first, h.mark); h.mark.remove(); h.first.classList.remove('m-hero');
+    }
+  });
+  place(); mq.addEventListener('change', place);
+  new MutationObserver(() => requestAnimationFrame(fit)).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
+})();
 </script>
 </body>
 </html>
