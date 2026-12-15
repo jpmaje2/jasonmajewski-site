@@ -729,6 +729,12 @@ document.querySelectorAll('.cr').forEach(cr => {
   place(); mq.addEventListener('change', place);
   new MutationObserver(() => requestAnimationFrame(fit)).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', fit); addEventListener('load', fit); fit();
+  // re-measure when a pinned column changes height (e.g. a photo inside it finishes loading)
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+    document.querySelectorAll('section.ov .cols.stack > .col:first-child').forEach(c => ro.observe(c));
+  }
+  document.addEventListener('load', e => { if (e.target.tagName === 'IMG' && e.target.closest('.cols.stack > .col:first-child')) requestAnimationFrame(fit); }, true);
 })();
 </script>
 </body>
