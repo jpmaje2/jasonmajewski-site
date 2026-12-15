@@ -93,6 +93,7 @@ main { padding: 0 1rem; }
 .ov .panel { transform: translateY(14vh); opacity: 0; will-change: transform, opacity;
   transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .4s ease; }
 .ov.in .panel { transform: none; opacity: 1; }
+.ov.in.settled .panel { will-change: auto; transition: none; } /* Safari: no lingering GPU layer once open, so hover/click land on the right link in the pinned column */
 .ov:not(.in) .panel { transition-duration: .25s, .2s; }
 @media (prefers-reduced-motion: reduce) { .ov .panel, .ov.about { transition: none; } }
 .ov .panel { margin-top: 15rem; background: #fff; padding: .8rem 1rem 6rem; min-height: calc(100vh - 15rem); }
@@ -637,11 +638,12 @@ function route() {
       clearTimeout(o._t);
       if (o.hidden) { o.hidden = false; o.scrollTop = 0; void o.offsetHeight; }  // reflow so the slide plays
       o.classList.add('in');
+      clearTimeout(o._s); o._s = setTimeout(() => { if (o.classList.contains('in')) o.classList.add('settled'); }, 650);
       o.querySelectorAll('video[data-poster]').forEach(v => { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); });
       o.querySelectorAll('video[data-src]').forEach(v => { v.src = v.dataset.src; v.removeAttribute('data-src'); });
       o.querySelectorAll('video[data-autoplay]').forEach(v => { const pl = v.play(); if (pl) pl.catch(() => {}); });
     } else if (!o.hidden) {
-      o.classList.remove('in');
+      o.classList.remove('in', 'settled'); clearTimeout(o._s);
       o.querySelectorAll('video').forEach(v => v.pause());
       // reveal animations replay next time this project opens
       o.querySelectorAll('video[data-inview]').forEach(v => { if (v.dataset.played) { v.dataset.played = ''; try { v.currentTime = 0; } catch (e) {} } });
