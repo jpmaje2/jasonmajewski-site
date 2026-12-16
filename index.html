@@ -718,7 +718,7 @@ document.querySelectorAll('.cr').forEach(cr => {
   const heroes = [];
   document.querySelectorAll('section.ov .cols.stack').forEach(st => {
     const text = st.querySelector(':scope > .col:first-child');
-    const media = [...st.querySelectorAll(':scope > .col')].pop();
+    const media = [...st.querySelectorAll(':scope > .col')].filter(c => c.children.length).pop();
     if (!text || !media || media === text) return;
     const first = [...media.children].find(el => !el.classList.contains('mgap'));
     if (!first || !first.matches('figure, .justify, .soc, .vimeo-embed, .ff')) return;
